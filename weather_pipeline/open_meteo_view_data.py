@@ -4,28 +4,33 @@ connection = duckdb.connect(
     "open_meteo_pipeline.duckdb"
 )
 
-# result = connection.sql("""
-#     SELECT *
-#     FROM weather_data.hourly_weather
-#     LIMIT 10
-# """)
 result = connection.sql("""
     SELECT
-        city,
-        DATE_TRUNC('day', time) AS weather_date,
-        AVG(temperature_2m) AS avg_temperature,
-        MAX(temperature_2m) AS max_temperature,
-        SUM(precipitation) AS total_precipitation
+        latitude,
+        longitude,
+        DATE_TRUNC('month', date) AS weather_month,
 
-    FROM weather_data.hourly_weather
+        AVG(temperature_2m_mean) AS avg_temperature,
+        MAX(temperature_2m_mean) AS max_daily_temperature,
+
+        SUM(precipitation_sum) AS total_precipitation,
+        SUM(rain_sum) AS total_rainfall,
+
+        AVG(wind_speed_10m_mean) AS avg_wind_speed,
+        MAX(wind_speed_10m_max) AS max_wind_speed
+
+    FROM weather_data.daily_weather
 
     GROUP BY
-        city,
-        weather_date
+        latitude,
+        longitude,
+        weather_month
 
     ORDER BY
-        city,
-        weather_date;
+        latitude,
+        weather_month;
 """)
 
 print(result.df())
+
+connection.close()
